@@ -1,33 +1,42 @@
-# LibreOffice Headless with API in Docker
+# LibreOffice Headless with UNO API in Docker
 
-[![Docker Pulls](https://img.shields.io/docker/pulls/hdejager/libreoffice-api.svg?maxAge=2592000?style=plastic)](https://hub.docker.com/r/hdejager/libreoffice-api/)
+An image that runs [LibreOffice](https://www.libreoffice.org) in headless mode and exposes its [UNO API](https://api.libreoffice.org) on port 8100. [unoserver](https://github.com/unoconv/unoserver) manages the LibreOffice process and also provides its `unoconvert` client inside the container.
 
-A docker image that will run [LibreOffice](https://www.libreoffice.org) in headless mode, exposing its [Universal Network Objects (UNO) API](https://api.libreoffice.org) on port 8100.
+Java libraries such as [JODConverter](https://github.com/jodconverter/jodconverter) can connect to the UNO socket on port 8100. The unoserver conversion service listens only inside the container on port 2003; it is separate from the UNO socket.
 
-I use this together with 2 brilliant Java libraries ([jodconverter](https://github.com/mirkonasato/jodconverter) and [jodreports](http://jodreports.sourceforge.net)) that consume the API to convert documents and generate reports based on [ODT](https://en.wikipedia.org/wiki/OpenDocument) templates.
+## Build and run
 
-For convenience I also include the [Universal Office Converter (unoconv)](https://github.com/dagwieers/unoconv) tool in the image.
-
-
-## Usage
-
-### Run
-
-`docker run -d --name libreoffice -p 8100:8100 hdejager/libreoffice-api`
-
-### Try out unoconv (convert a HTML file to PDF):
-
+```sh
+docker build -t libreoffice-api .
+docker network create libreoffice-net
+docker run -d --name libreoffice --network libreoffice-net -p 127.0.0.1:8100:8100 libreoffice-api
 ```
+
+Use a private container network instead of publishing port 8100 when the client runs in another container. Neither the UNO socket nor unoserver has authentication, so do not expose them to untrusted networks.
+
+## Connect from a Java application
+
+The maintained [JODConverter](https://github.com/jodconverter/jodconverter) can use its [AttachedOfficeManager](https://jodconverter.github.io/jodconverter/latest/configuration/attached-manager/) to connect to this image's UNO socket. Install JODConverter in the Java application, where its conversion code runs. For a Spring Boot application on the same Docker network, configure its [starter](https://jodconverter.github.io/jodconverter/latest/getting-started/modules/) like this:
+
+```yaml
+jodconverter:
+  attached:
+    enabled: true
+    host-name: libreoffice
+    port-numbers: 8100
+    load-document-mode: remote
+```
+
+Attach the Java application container to `libreoffice-net`; `libreoffice` is then the server's network name. If the Java application runs on the Docker host using the published port above, use `127.0.0.1` instead. The `remote` document mode streams files between containers that do not share a filesystem.
+
+## Convert a file inside the container
+
+For example, convert an HTML file to PDF:
+
+```sh
 docker cp test.html libreoffice:/tmp/test.html
-```
-
-```
-docker exec -ti libreoffice \
-unoconv \
-  --connection 'socket,host=127.0.0.1,port=8100,tcpNoDelay=1;urp;StarOffice.ComponentContext' \
-  -f pdf /tmp/test.html
-```
-
-```
+docker exec libreoffice /opt/unoserver/bin/unoconvert /tmp/test.html /tmp/test.pdf
 docker cp libreoffice:/tmp/test.pdf .
 ```
+
+`unoconvert` uses unoserver's local conversion service. Existing UNO clients should continue to use port 8100.

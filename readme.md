@@ -40,3 +40,9 @@ docker cp libreoffice:/tmp/test.pdf .
 ```
 
 `unoconvert` uses unoserver's local conversion service. Existing UNO clients should continue to use port 8100.
+
+## Publishing
+
+Every push to `master` builds and publishes `linux/amd64` and `linux/arm64` images to [Docker Hub](https://hub.docker.com/r/hdejager/libreoffice-api) as `latest` and `sha-<commit>`. This includes merges to `master`. The workflow can also be started manually from GitHub Actions.
+
+Configure the repository Actions secret `DOCKERHUB_TOKEN` with a Docker Hub personal access token for the `hdejager` account that can push to this repository. The workflow uses that token only to log in to Docker Hub.

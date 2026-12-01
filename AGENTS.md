@@ -9,12 +9,14 @@ starts and a sample document converts. Update the README when usage changes.
 
 ## Git commit messages
 
-Follow the conventions used in `../unftp/libunftp/AGENTS.md`:
-
-- Do not use Conventional Commits prefixes.
-- Separate the subject from the body with a blank line.
-- Keep the subject to roughly 50 characters, capitalize it, use the imperative
-  mood, and omit a final period.
-- Wrap the body at 72 characters.
-- Use the body to explain what changed and why, with context for future readers.
-- Make the subject specific enough to scan in `git log` without opening the diff.
+- No conventional commits please
+- Separate subject from body with a blank line
+- Limit the subject line to roughly 50 characters
+- Capitalize the subject line
+- Do not end the subject line with a period
+- Use the imperative mood in the subject line
+- Wrap the body at 72 characters
+- Use the body to explain what and why and context vs. how
+- Write thoughtful commit messages like David Tolnay
+- Write for the next person reading git log: A good commit title should let you
+  scan history quickly without needing to run git show for every minor bump

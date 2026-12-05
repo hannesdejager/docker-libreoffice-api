@@ -1,5 +1,7 @@
 # LibreOffice Headless with UNO API in Docker
 
+[![Docker Pulls](https://img.shields.io/docker/pulls/hdejager/libreoffice-api?logo=docker)](https://hub.docker.com/r/hdejager/libreoffice-api)
+
 An image that runs [LibreOffice](https://www.libreoffice.org) in headless mode and exposes its [UNO API](https://api.libreoffice.org) on port 8100. [unoserver](https://github.com/unoconv/unoserver) manages the LibreOffice process and also provides its `unoconvert` client inside the container.
 
 Java libraries such as [JODConverter](https://github.com/jodconverter/jodconverter) can connect to the UNO socket on port 8100. The unoserver conversion service listens only inside the container on port 2003; it is separate from the UNO socket.
